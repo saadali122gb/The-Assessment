@@ -45,11 +45,56 @@
   <div id="step0" class="card">
     <h1>MoveOn AI Solutions</h1>
     <p>Internship Assessment Portal</p>
+    <div style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:14px 16px;margin:14px 0;text-align:left;font-size:13px;line-height:1.6;color:#cbd5e1;">
+      <b style="color:#f8fafc;">Assessment Instructions:</b>
+      <ul style="margin:6px 0 0 18px;padding:0;">
+        <li>Select your name from the dropdown below to begin.</li>
+        <li><b>Part 1 (MCQs):</b> Business Development Executive questions. You must score at least <b>80%</b> to proceed (you can retry if below 80%).</li>
+        <li><b>Part 2 (Email Writing):</b> Choose the appropriate template and write a short response for each scenario.</li>
+        <li>Once completed, you can download your Internship Letter. You cannot retake the assessment after completion.</li>
+      </ul>
+    </div>
     <label>Select your name to begin:</label>
     <select id="nameSelect">
       <option value="">-- Select your name --</option>
     </select>
     <button class="btn" onclick="startAssessment()">Start Assessment</button>
+    <div style="margin-top:16px;text-align:right;">
+      <button type="button" onclick="openAdminLogin()" style="background:none;border:none;color:#94a3b8;font-size:12px;cursor:pointer;text-decoration:underline;">Admin Login</button>
+    </div>
+  </div>
+
+  <!-- Admin Login -->
+  <div id="adminLoginStep" class="card hidden">
+    <h2>Admin Login</h2>
+    <p>Enter admin password to view &amp; edit candidate records.</p>
+    <input type="password" id="adminPass" placeholder="Enter password" style="width:100%;padding:10px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#fff;margin-bottom:12px;box-sizing:border-box;"/>
+    <div style="display:flex;gap:10px;">
+      <button class="btn" onclick="loginAdmin()">Login</button>
+      <button class="btn secondary" onclick="backToHome()">Back</button>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div id="adminPanelStep" class="card hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 style="margin:0;">Admin Dashboard</h2>
+      <button class="btn secondary" style="width:auto;padding:8px 14px;" onclick="backToHome()">Logout</button>
+    </div>
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left;">
+        <thead>
+          <tr style="border-bottom:1px solid #334155;color:#94a3b8;">
+            <th style="padding:8px;">Name</th>
+            <th style="padding:8px;">Attendance (%)</th>
+            <th style="padding:8px;">Status</th>
+            <th style="padding:8px;">Score (%)</th>
+            <th style="padding:8px;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="adminTableBody"></tbody>
+      </table>
+    </div>
   </div>
 
   <!-- Step 1: MCQs -->
@@ -128,10 +173,77 @@ let selectedCandidate = null;
 let score1=0, emailScore=0;
 let currentEmailIdx=0;
 
+function openAdminLogin(){
+  document.getElementById('step0').classList.add('hidden');
+  document.getElementById('adminLoginStep').classList.remove('hidden');
+}
+
+function backToHome(){
+  document.getElementById('adminLoginStep').classList.add('hidden');
+  document.getElementById('adminPanelStep').classList.add('hidden');
+  document.getElementById('step0').classList.remove('hidden');
+}
+
+function loginAdmin(){
+  const pass = document.getElementById('adminPass').value;
+  if(pass !== 'admin123'){
+    alert('Incorrect password');
+    return;
+  }
+  document.getElementById('adminLoginStep').classList.add('hidden');
+  document.getElementById('adminPanelStep').classList.remove('hidden');
+  renderAdminTable();
+}
+
+function renderAdminTable(){
+  const tbody = document.getElementById('adminTableBody');
+  tbody.innerHTML = '';
+  candidates.forEach((c, idx) => {
+    const ov = JSON.parse(localStorage.getItem('candidate_overrides_' + c.name) || '{}');
+    const comp = JSON.parse(localStorage.getItem('assessment_completed_' + c.name) || 'null');
+    const att = ov.attendance !== undefined ? ov.attendance : c.attendance;
+    const isCompleted = !!comp;
+    const score = comp ? comp.pct : (ov.score !== undefined ? ov.score : 0);
+
+    const tr = document.createElement('tr');
+    tr.style.borderBottom = '1px solid #1e293b';
+    tr.innerHTML = `
+      <td style="padding:8px;">${c.name}</td>
+      <td style="padding:8px;"><input type="number" id="adm_att_${idx}" value="${att}" min="0" max="100" style="width:65px;padding:4px;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:4px;"/></td>
+      <td style="padding:8px;">
+        <select id="adm_status_${idx}" style="padding:4px;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:4px;">
+          <option value="pending" ${!isCompleted ? 'selected' : ''}>Pending</option>
+          <option value="completed" ${isCompleted ? 'selected' : ''}>Completed</option>
+        </select>
+      </td>
+      <td style="padding:8px;"><input type="number" id="adm_score_${idx}" value="${score}" min="0" max="100" style="width:65px;padding:4px;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:4px;"/></td>
+      <td style="padding:8px;"><button onclick="saveAdminRow(${idx})" style="padding:5px 10px;background:#2563eb;color:#fff;border:none;border-radius:4px;cursor:pointer;">Save</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function saveAdminRow(idx){
+  const c = candidates[idx];
+  const att = parseInt(document.getElementById('adm_att_' + idx).value) || 0;
+  const status = document.getElementById('adm_status_' + idx).value;
+  const score = parseInt(document.getElementById('adm_score_' + idx).value) || 0;
+
+  localStorage.setItem('candidate_overrides_' + c.name, JSON.stringify({ attendance: att, score }));
+  if(status === 'completed'){
+    localStorage.setItem('assessment_completed_' + c.name, JSON.stringify({ pct: score }));
+  } else {
+    localStorage.removeItem('assessment_completed_' + c.name);
+  }
+  alert(`Saved changes for ${c.name}`);
+}
+
 function startAssessment(){
   const val = document.getElementById('nameSelect').value;
   if(!val){ alert('Please select your name'); return; }
-  selectedCandidate = candidates.find(c=>c.name===val);
+  const base = candidates.find(c=>c.name===val);
+  const ov = JSON.parse(localStorage.getItem('candidate_overrides_' + val) || '{}');
+  selectedCandidate = { ...base, attendance: ov.attendance !== undefined ? ov.attendance : base.attendance };
   const saved = localStorage.getItem('assessment_completed_' + val);
   if(saved){
     const data = JSON.parse(saved);
