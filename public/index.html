@@ -296,7 +296,8 @@ function saveAdminRow(idx){
   } else {
     localStorage.removeItem('assessment_completed_' + c.name);
   }
-  alert(`Saved changes for ${c.name}`);
+  populateNameSelect();
+  alert(`Saved changes for ${dispName}`);
 }
 
 function adminViewCert(idx){
@@ -614,8 +615,19 @@ function loadImage(src){
 }
 
 // populate names
-const sel = document.getElementById('nameSelect');
-candidates.forEach(c=>{ const o=document.createElement('option'); o.value=c.name; o.textContent=c.name; sel.appendChild(o); });
+function populateNameSelect(){
+  const sel = document.getElementById('nameSelect');
+  sel.innerHTML = '<option value="">-- Select your name --</option>';
+  candidates.forEach(c=>{
+    const ov = JSON.parse(localStorage.getItem('candidate_overrides_' + c.name) || '{}');
+    const dispName = ov.displayName !== undefined ? ov.displayName : c.name;
+    const o = document.createElement('option');
+    o.value = c.name;
+    o.textContent = dispName;
+    sel.appendChild(o);
+  });
+}
+populateNameSelect();
 </script>
 </body>
 </html>
