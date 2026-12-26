@@ -243,11 +243,12 @@ function renderAdminTable(){
     const isCompleted = !!comp;
     const score = comp ? comp.pct : (ov.score !== undefined ? ov.score : 0);
     const rev = ov.review !== undefined ? ov.review : (reviews[c.name] || '');
+    const dispName = ov.displayName !== undefined ? ov.displayName : c.name;
 
     const tr = document.createElement('tr');
     tr.style.borderBottom = '1px solid #1e293b';
     tr.innerHTML = `
-      <td style="padding:8px;">${c.name}</td>
+      <td style="padding:8px;"><input type="text" id="adm_name_${idx}" value="${dispName.replace(/"/g, '&quot;')}" style="width:130px;padding:4px;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:4px;box-sizing:border-box;"/></td>
       <td style="padding:8px;"><input type="number" id="adm_att_${idx}" value="${att}" min="0" max="100" style="width:60px;padding:4px;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:4px;"/></td>
       <td style="padding:8px;">
         <select id="adm_status_${idx}" style="padding:4px;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:4px;">
@@ -275,6 +276,7 @@ function getCandidateWithOverrides(idx){
   const ov = JSON.parse(localStorage.getItem('candidate_overrides_' + c.name) || '{}');
   return {
     ...c,
+    name: ov.displayName !== undefined ? ov.displayName : c.name,
     attendance: ov.attendance !== undefined ? ov.attendance : c.attendance,
     review: ov.review !== undefined ? ov.review : (reviews[c.name] || '')
   };
@@ -282,12 +284,13 @@ function getCandidateWithOverrides(idx){
 
 function saveAdminRow(idx){
   const c = candidates[idx];
+  const dispName = document.getElementById('adm_name_' + idx).value.trim() || c.name;
   const att = parseInt(document.getElementById('adm_att_' + idx).value) || 0;
   const status = document.getElementById('adm_status_' + idx).value;
   const score = parseInt(document.getElementById('adm_score_' + idx).value) || 0;
   const rev = document.getElementById('adm_rev_' + idx).value.trim();
 
-  localStorage.setItem('candidate_overrides_' + c.name, JSON.stringify({ attendance: att, score, review: rev }));
+  localStorage.setItem('candidate_overrides_' + c.name, JSON.stringify({ displayName: dispName, attendance: att, score, review: rev }));
   if(status === 'completed'){
     localStorage.setItem('assessment_completed_' + c.name, JSON.stringify({ pct: score }));
   } else {
@@ -343,7 +346,12 @@ function startAssessment(){
   if(!val){ alert('Please select your name'); return; }
   const base = candidates.find(c=>c.name===val);
   const ov = JSON.parse(localStorage.getItem('candidate_overrides_' + val) || '{}');
-  selectedCandidate = { ...base, attendance: ov.attendance !== undefined ? ov.attendance : base.attendance };
+  selectedCandidate = {
+    ...base,
+    name: ov.displayName !== undefined ? ov.displayName : base.name,
+    attendance: ov.attendance !== undefined ? ov.attendance : base.attendance,
+    review: ov.review !== undefined ? ov.review : reviews[base.name]
+  };
   const saved = localStorage.getItem('assessment_completed_' + val);
   if(saved){
     const data = JSON.parse(saved);
