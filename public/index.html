@@ -101,7 +101,10 @@
 
   <!-- Step 1: MCQs -->
   <div id="step1" class="card hidden">
-    <h2>Part 1: Business Development Executive (MCQs)</h2>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h2 style="margin:0;">Part 1: Business Development Executive (MCQs)</h2>
+      <button type="button" class="btn secondary" style="width:auto;padding:6px 12px;margin:0;" onclick="backToHome()">Back</button>
+    </div>
     <div class="progress"><div id="prog1"></div></div>
     <div id="mcq1"></div>
     <button class="btn" onclick="submitMCQ1()">Next</button>
@@ -109,7 +112,10 @@
 
   <!-- Step 2: Email writing -->
   <div id="step2" class="card hidden">
-    <h2>Part 2: Email Writing</h2>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h2 style="margin:0;">Part 2: Email Writing</h2>
+      <button type="button" class="btn secondary" style="width:auto;padding:6px 12px;margin:0;" onclick="backToStep1()">Back</button>
+    </div>
     <p>Choose the correct email template for the scenario, then write a short email.</p>
     <div id="emailScenario"></div>
     <select id="templateSelect"></select>
@@ -123,7 +129,10 @@
       <h2>Assessment Complete</h2>
       <div class="score" id="scoreText"></div>
       <p id="resultMsg"></p>
-      <button class="btn secondary" onclick="downloadCert()">Download Certificate</button>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn secondary" onclick="downloadCert()">Download Certificate</button>
+        <button class="btn" style="width:auto;" onclick="backToHome()">Back to Home</button>
+      </div>
     </div>
     <div class="cert-preview" id="certPreview"></div>
   </div>
@@ -183,7 +192,16 @@ function openAdminLogin(){
 function backToHome(){
   document.getElementById('adminLoginStep').classList.add('hidden');
   document.getElementById('adminPanelStep').classList.add('hidden');
+  document.getElementById('step1').classList.add('hidden');
+  document.getElementById('step2').classList.add('hidden');
+  document.getElementById('step4').classList.add('hidden');
   document.getElementById('step0').classList.remove('hidden');
+  document.querySelector('.container').style.maxWidth = '';
+}
+
+function backToStep1(){
+  document.getElementById('step2').classList.add('hidden');
+  document.getElementById('step1').classList.remove('hidden');
 }
 
 function loginAdmin(){
@@ -194,6 +212,7 @@ function loginAdmin(){
   }
   document.getElementById('adminLoginStep').classList.add('hidden');
   document.getElementById('adminPanelStep').classList.remove('hidden');
+  document.querySelector('.container').style.maxWidth = '1050px';
   renderAdminTable();
 }
 
@@ -220,12 +239,14 @@ function renderAdminTable(){
         </select>
       </td>
       <td style="padding:8px;"><input type="number" id="adm_score_${idx}" value="${score}" min="0" max="100" style="width:60px;padding:4px;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:4px;"/></td>
-      <td style="padding:8px;"><input type="text" id="adm_rev_${idx}" value="${rev.replace(/"/g, '&quot;')}" style="width:180px;padding:4px;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:4px;"/></td>
-      <td style="padding:8px;white-space:nowrap;">
-        <button onclick="saveAdminRow(${idx})" style="padding:5px 8px;background:#2563eb;color:#fff;border:none;border-radius:4px;cursor:pointer;margin-right:4px;">Save</button>
-        <button onclick="adminViewCert(${idx})" style="padding:5px 8px;background:#0ea5e9;color:#fff;border:none;border-radius:4px;cursor:pointer;margin-right:4px;">View</button>
-        <button onclick="adminDownloadCert(${idx})" style="padding:5px 8px;background:#10b981;color:#fff;border:none;border-radius:4px;cursor:pointer;margin-right:4px;">Download</button>
-        <button onclick="adminResetTest(${idx})" style="padding:5px 8px;background:#f59e0b;color:#fff;border:none;border-radius:4px;cursor:pointer;">Re-attempt</button>
+      <td style="padding:8px;"><input type="text" id="adm_rev_${idx}" value="${rev.replace(/"/g, '&quot;')}" style="width:150px;min-width:120px;padding:4px;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:4px;box-sizing:border-box;"/></td>
+      <td style="padding:8px;">
+        <div style="display:flex;flex-wrap:wrap;gap:4px;">
+          <button onclick="saveAdminRow(${idx})" style="padding:5px 8px;background:#2563eb;color:#fff;border:none;border-radius:4px;cursor:pointer;">Save</button>
+          <button onclick="adminViewCert(${idx})" style="padding:5px 8px;background:#0ea5e9;color:#fff;border:none;border-radius:4px;cursor:pointer;">View</button>
+          <button onclick="adminDownloadCert(${idx})" style="padding:5px 8px;background:#10b981;color:#fff;border:none;border-radius:4px;cursor:pointer;">Download</button>
+          <button onclick="adminResetTest(${idx})" style="padding:5px 8px;background:#f59e0b;color:#fff;border:none;border-radius:4px;cursor:pointer;">Re-attempt</button>
+        </div>
       </td>
     `;
     tbody.appendChild(tr);
