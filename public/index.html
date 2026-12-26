@@ -160,6 +160,12 @@ function submitMCQ1(){
     const sel = document.querySelector(`input[name="mcq1_${i}"]:checked`);
     if(sel && parseInt(sel.value)===q.ans) s++;
   });
+  const mcqPct = Math.round((s / mcq1.length) * 100);
+  if(mcqPct < 80){
+    alert(`You scored ${mcqPct}% (${s}/${mcq1.length}). You need at least 80% to proceed. Please retry the MCQs.`);
+    renderMCQ('mcq1', mcq1, 'prog1');
+    return;
+  }
   score1 = s;
   document.getElementById('step1').classList.add('hidden');
   document.getElementById('step2').classList.remove('hidden');
@@ -197,7 +203,7 @@ function showResults(){
   document.getElementById('step2').classList.add('hidden');
   document.getElementById('step4').classList.remove('hidden');
   document.getElementById('scoreText').textContent = pct + '%';
-  document.getElementById('resultMsg').textContent = pct>=60 ? 'Congratulations! You passed the assessment.' : 'You completed the assessment. Keep improving!';
+  document.getElementById('resultMsg').textContent = pct>=80 ? 'Congratulations! You passed the assessment.' : 'You completed the assessment. Keep improving!';
   // preview
   const c = selectedCandidate;
   document.getElementById('certPreview').innerHTML = `
@@ -207,7 +213,7 @@ function showResults(){
       </div>
       <h3 style="text-align:center;text-decoration:underline;margin:8px 0 6px;font-size:20px;">Internship Letter</h3>
       <p style="text-align:center;text-decoration:underline;font-size:13px;margin:0 0 22px;color:#334155;">To whomsoever it may concern</p>
-      <p style="font-size:14px;line-height:1.6;">This is to certify that <b>${c.name}</b> has interned with <b>MoveOn AI Solutions</b> as a <b>Business Development Executive Intern</b> (100% Remote).</p>
+      <p style="font-size:14px;line-height:1.6;">This is to certify that <b>${c.name}</b> has interned with <b>MoveOn AI Solutions</b> as a <b>Business Development Executive Intern</b>.</p>
       <p style="font-size:14px;line-height:1.6;">${reviews[c.name]}</p>
       <p style="font-size:14px;line-height:1.6;">Attendance: <b>${c.attendance}%</b> &nbsp;|&nbsp; Assessment Score: <b>${pct}%</b></p>
       <p style="font-size:14px;line-height:1.6;">We wish them luck for all their future endeavours.</p>
@@ -217,7 +223,7 @@ function showResults(){
         <p style="margin:4px 0 0;font-size:14px;"><b>Sulaiman Sohail</b><br/>HR Manager<br/>MoveOn AI Solutions</p>
       </div>
       <div style="margin-top:24px;background:#002b5c;color:#f8fafc;padding:10px 12px;text-align:center;font-size:11px;border-radius:4px;">
-        MoveOn AI Solutions &nbsp;|&nbsp; 100% Remote Internship Program
+        MoveOn AI Solutions &nbsp;|&nbsp; Email: info@moveonaisolution.com
       </div>
     </div>
   `;
@@ -249,7 +255,7 @@ async function downloadCert(){
   doc.line(78, 65.5, 132, 65.5);
 
   doc.setFontSize(12);
-  const p1 = doc.splitTextToSize(`This is to certify that ${c.name} has interned with MoveOn AI Solutions as a Business Development Executive Intern (100% Remote).`, 160);
+  const p1 = doc.splitTextToSize(`This is to certify that ${c.name} has interned with MoveOn AI Solutions as a Business Development Executive Intern.`, 160);
   doc.text(p1, 25, 84);
 
   const p2 = doc.splitTextToSize(reviews[c.name], 160);
@@ -274,7 +280,7 @@ async function downloadCert(){
   doc.rect(0, 277, 210, 20, 'F');
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(10);
-  doc.text('MoveOn AI Solutions  |  100% Remote Internship Program', 105, 288, {align:'center'});
+  doc.text('MoveOn AI Solutions  |  Email: info@moveonaisolution.com', 105, 288, {align:'center'});
 
   doc.save(`Internship_Letter_${c.name}.pdf`);
 }
