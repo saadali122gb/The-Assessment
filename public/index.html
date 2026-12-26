@@ -369,9 +369,15 @@ function renderMCQ(containerId, qs, progId){
   const c = document.getElementById(containerId);
   c.innerHTML = '';
   qs.forEach((q,i)=>{
+    const indexedOpts = q.opts.map((o, j) => ({ text: o.trim(), isCorrect: j === q.ans }));
+    for(let k = indexedOpts.length - 1; k > 0; k--){
+      const r = Math.floor(Math.random() * (k + 1));
+      [indexedOpts[k], indexedOpts[r]] = [indexedOpts[r], indexedOpts[k]];
+    }
+    q._shuffledAns = indexedOpts.findIndex(o => o.isCorrect);
     const div = document.createElement('div');
     div.className='q';
-    div.innerHTML = `<div class="title">${i+1}. ${q.q}</div>` + q.opts.map((o,j)=>`<label class="opt"><input type="radio" name="${containerId}_${i}" value="${j}"> ${o}</label>`).join('');
+    div.innerHTML = `<div class="title">${i+1}. ${q.q}</div>` + indexedOpts.map((o,j)=>`<label class="opt"><input type="radio" name="${containerId}_${i}" value="${j}"> ${o.text}</label>`).join('');
     c.appendChild(div);
   });
   updateProgress(containerId, qs.length, progId);
@@ -386,7 +392,8 @@ function submitMCQ1(){
   let s=0;
   mcq1.forEach((q,i)=>{
     const sel = document.querySelector(`input[name="mcq1_${i}"]:checked`);
-    if(sel && parseInt(sel.value)===q.ans) s++;
+    const correctIdx = q._shuffledAns !== undefined ? q._shuffledAns : q.ans;
+    if(sel && parseInt(sel.value)===correctIdx) s++;
   });
   const mcqPct = Math.round((s / mcq1.length) * 100);
   if(mcqPct < 80){
