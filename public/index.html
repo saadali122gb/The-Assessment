@@ -413,23 +413,27 @@ function showResults(savedPct){
   const c = selectedCandidate;
   const issueDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   document.getElementById('certPreview').innerHTML = `
-    <div style="background:#fff;color:#1e293b;padding:36px 32px;border:2px solid #002b5c;border-radius:8px;max-width:680px;margin:0 auto;text-align:left;font-family:Georgia,serif;box-shadow:0 4px 16px rgba(0,0,0,0.08);">
-      <div style="text-align:center;margin-bottom:14px;">
-        <img src="logo.png" alt="MoveOn AI Solutions" style="max-height:68px;" onerror="this.style.display='none'"/>
-      </div>
-      <h3 style="text-align:center;text-decoration:underline;margin:6px 0 4px;font-size:22px;color:#002b5c;letter-spacing:0.5px;">Internship Completion Letter</h3>
-      <p style="text-align:center;text-decoration:underline;font-size:13px;margin:0 0 18px;color:#475569;">To Whomsoever It May Concern</p>
-      <p style="text-align:right;font-size:12px;color:#64748b;margin:0 0 16px;"><b>Date:</b> ${issueDate}</p>
-      <p style="font-size:14px;line-height:1.7;">This is to certify that <b>${c.name}</b> has successfully completed their internship with <b>MoveOn AI Solutions</b> as a <b>Business Development Executive Intern</b>.</p>
-      <p style="font-size:14px;line-height:1.7;">During the tenure of their internship, they demonstrated strong professional conduct, effective communication, and active participation in business development, client outreach, and strategic growth initiatives. ${reviews[c.name]}</p>
-      <p style="font-size:14px;line-height:1.7;">Their overall performance and dedication throughout the program were commendable, and we are confident they will continue to excel in their future professional endeavours.</p>
-      <div style="margin-top:28px;">
-        <p style="margin:0 0 8px;font-size:14px;">Warm regards,</p>
-        <img src="stamp.png" class="stamp" alt="stamp" style="max-height:85px;display:block;margin:6px 0;" onerror="this.style.display='none'"/>
-        <p style="margin:4px 0 0;font-size:14px;color:#0f172a;"><b>Sulaiman Sohail</b><br/>HR Manager<br/>MoveOn AI Solutions</p>
-      </div>
-      <div style="margin-top:26px;background:#002b5c;color:#f8fafc;padding:11px 14px;text-align:center;font-size:11.5px;border-radius:4px;letter-spacing:0.3px;">
-        MoveOn AI Solutions &nbsp;|&nbsp; Email: info@moveonaisolution.com
+    <div style="position:relative;overflow:hidden;background:#fff;color:#1e293b;padding:36px 32px;border:2px solid #002b5c;border-radius:8px;max-width:680px;margin:0 auto;text-align:left;font-family:Georgia,serif;box-shadow:0 4px 16px rgba(0,0,0,0.08);">
+      <img src="logo.png" alt="" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:260px;opacity:0.07;pointer-events:none;z-index:0;" onerror="this.style.display='none'"/>
+      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-32deg);font-size:34px;font-weight:bold;color:rgba(0,43,92,0.06);white-space:nowrap;pointer-events:none;z-index:0;letter-spacing:3px;">MoveOn AI Solutions • OFFICIAL</div>
+      <div style="position:relative;z-index:1;">
+        <div style="text-align:center;margin-bottom:14px;">
+          <img src="logo.png" alt="MoveOn AI Solutions" style="max-height:68px;width:auto;" onerror="this.style.display='none'"/>
+        </div>
+        <h3 style="text-align:center;text-decoration:underline;margin:6px 0 4px;font-size:22px;color:#002b5c;letter-spacing:0.5px;">Internship Completion Letter</h3>
+        <p style="text-align:center;text-decoration:underline;font-size:13px;margin:0 0 18px;color:#475569;">To Whomsoever It May Concern</p>
+        <p style="text-align:right;font-size:12px;color:#64748b;margin:0 0 16px;"><b>Date:</b> ${issueDate}</p>
+        <p style="font-size:14px;line-height:1.7;">This is to certify that <b>${c.name}</b> has successfully completed their internship with <b>MoveOn AI Solutions</b> as a <b>Business Development Executive Intern</b>.</p>
+        <p style="font-size:14px;line-height:1.7;">During the tenure of their internship, they demonstrated strong professional conduct, effective communication, and active participation in business development, client outreach, and strategic growth initiatives. ${reviews[c.name]}</p>
+        <p style="font-size:14px;line-height:1.7;">Their overall performance and dedication throughout the program were commendable, and we are confident they will continue to excel in their future professional endeavours.</p>
+        <div style="margin-top:28px;">
+          <p style="margin:0 0 8px;font-size:14px;">Warm regards,</p>
+          <img src="stamp.png" class="stamp" alt="stamp" style="max-height:85px;width:auto;display:block;margin:6px 0;" onerror="this.style.display='none'"/>
+          <p style="margin:4px 0 0;font-size:14px;color:#0f172a;"><b>Sulaiman Sohail</b><br/>HR Manager<br/>MoveOn AI Solutions</p>
+        </div>
+        <div style="margin-top:26px;background:#002b5c;color:#f8fafc;padding:11px 14px;text-align:center;font-size:11.5px;border-radius:4px;letter-spacing:0.3px;">
+          MoveOn AI Solutions &nbsp;|&nbsp; Email: info@moveonaisolution.com
+        </div>
       </div>
     </div>
   `;
@@ -448,8 +452,32 @@ async function downloadCert(){
 
   try {
     const logo = await loadImage('logo.png');
-    doc.addImage(logo, 'PNG', 85, 16, 40, 22);
+    const ratio = logo.width / logo.height;
+    // Background logo watermark
+    if(doc.GState){
+      doc.saveGraphicsState();
+      doc.setGState(new doc.GState({opacity: 0.07}));
+      const wmW = 90;
+      const wmH = wmW / ratio;
+      doc.addImage(logo.dataUrl, 'PNG', 105 - wmW/2, 148 - wmH/2, wmW, wmH);
+      doc.restoreGraphicsState();
+    }
+    // Top header logo with exact aspect ratio
+    const topH = 22;
+    const topW = topH * ratio;
+    doc.addImage(logo.dataUrl, 'PNG', 105 - topW/2, 16, topW, topH);
   } catch(e){}
+
+  // Diagonal MoveOn AI Solutions watermark
+  if(doc.GState){
+    doc.saveGraphicsState();
+    doc.setGState(new doc.GState({opacity: 0.06}));
+    doc.setFont('times', 'bold');
+    doc.setFontSize(34);
+    doc.setTextColor(0, 43, 92);
+    doc.text('MoveOn AI Solutions • OFFICIAL', 105, 165, {align:'center', angle:35});
+    doc.restoreGraphicsState();
+  }
 
   doc.setFont('times', 'bold');
   doc.setFontSize(19);
@@ -484,7 +512,10 @@ async function downloadCert(){
   doc.text('Warm regards,', 25, 170);
   try {
     const img = await loadImage('stamp.png');
-    doc.addImage(img, 'PNG', 25, 174, 36, 36);
+    const sRatio = img.width / img.height;
+    const sH = 36;
+    const sW = sH * sRatio;
+    doc.addImage(img.dataUrl, 'PNG', 25, 174, sW, sH);
   } catch(e){}
 
   doc.setFont('times', 'bold');
@@ -510,7 +541,7 @@ function loadImage(src){
       const canvas = document.createElement('canvas');
       canvas.width = img.width; canvas.height = img.height;
       canvas.getContext('2d').drawImage(img,0,0);
-      resolve(canvas.toDataURL('image/png'));
+      resolve({dataUrl: canvas.toDataURL('image/png'), width: img.width, height: img.height});
     };
     img.onerror = reject;
     img.src = src;
