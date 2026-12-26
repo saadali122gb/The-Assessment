@@ -89,12 +89,14 @@
             <th style="padding:8px;">Attendance (%)</th>
             <th style="padding:8px;">Status</th>
             <th style="padding:8px;">Score (%)</th>
-            <th style="padding:8px;">Action</th>
+            <th style="padding:8px;">Review</th>
+            <th style="padding:8px;">Actions</th>
           </tr>
         </thead>
         <tbody id="adminTableBody"></tbody>
       </table>
     </div>
+    <div id="adminCertPreview" style="margin-top:20px;"></div>
   </div>
 
   <!-- Step 1: MCQs -->
@@ -204,23 +206,40 @@ function renderAdminTable(){
     const att = ov.attendance !== undefined ? ov.attendance : c.attendance;
     const isCompleted = !!comp;
     const score = comp ? comp.pct : (ov.score !== undefined ? ov.score : 0);
+    const rev = ov.review !== undefined ? ov.review : (reviews[c.name] || '');
 
     const tr = document.createElement('tr');
     tr.style.borderBottom = '1px solid #1e293b';
     tr.innerHTML = `
       <td style="padding:8px;">${c.name}</td>
-      <td style="padding:8px;"><input type="number" id="adm_att_${idx}" value="${att}" min="0" max="100" style="width:65px;padding:4px;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:4px;"/></td>
+      <td style="padding:8px;"><input type="number" id="adm_att_${idx}" value="${att}" min="0" max="100" style="width:60px;padding:4px;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:4px;"/></td>
       <td style="padding:8px;">
         <select id="adm_status_${idx}" style="padding:4px;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:4px;">
           <option value="pending" ${!isCompleted ? 'selected' : ''}>Pending</option>
           <option value="completed" ${isCompleted ? 'selected' : ''}>Completed</option>
         </select>
       </td>
-      <td style="padding:8px;"><input type="number" id="adm_score_${idx}" value="${score}" min="0" max="100" style="width:65px;padding:4px;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:4px;"/></td>
-      <td style="padding:8px;"><button onclick="saveAdminRow(${idx})" style="padding:5px 10px;background:#2563eb;color:#fff;border:none;border-radius:4px;cursor:pointer;">Save</button></td>
+      <td style="padding:8px;"><input type="number" id="adm_score_${idx}" value="${score}" min="0" max="100" style="width:60px;padding:4px;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:4px;"/></td>
+      <td style="padding:8px;"><input type="text" id="adm_rev_${idx}" value="${rev.replace(/"/g, '&quot;')}" style="width:180px;padding:4px;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:4px;"/></td>
+      <td style="padding:8px;white-space:nowrap;">
+        <button onclick="saveAdminRow(${idx})" style="padding:5px 8px;background:#2563eb;color:#fff;border:none;border-radius:4px;cursor:pointer;margin-right:4px;">Save</button>
+        <button onclick="adminViewCert(${idx})" style="padding:5px 8px;background:#0ea5e9;color:#fff;border:none;border-radius:4px;cursor:pointer;margin-right:4px;">View</button>
+        <button onclick="adminDownloadCert(${idx})" style="padding:5px 8px;background:#10b981;color:#fff;border:none;border-radius:4px;cursor:pointer;margin-right:4px;">Download</button>
+        <button onclick="adminResetTest(${idx})" style="padding:5px 8px;background:#f59e0b;color:#fff;border:none;border-radius:4px;cursor:pointer;">Re-attempt</button>
+      </td>
     `;
     tbody.appendChild(tr);
   });
+}
+
+function getCandidateWithOverrides(idx){
+  const c = candidates[idx];
+  const ov = JSON.parse(localStorage.getItem('candidate_overrides_' + c.name) || '{}');
+  return {
+    ...c,
+    attendance: ov.attendance !== undefined ? ov.attendance : c.attendance,
+    review: ov.review !== undefined ? ov.review : (reviews[c.name] || '')
+  };
 }
 
 function saveAdminRow(idx){
@@ -228,14 +247,57 @@ function saveAdminRow(idx){
   const att = parseInt(document.getElementById('adm_att_' + idx).value) || 0;
   const status = document.getElementById('adm_status_' + idx).value;
   const score = parseInt(document.getElementById('adm_score_' + idx).value) || 0;
+  const rev = document.getElementById('adm_rev_' + idx).value.trim();
 
-  localStorage.setItem('candidate_overrides_' + c.name, JSON.stringify({ attendance: att, score }));
+  localStorage.setItem('candidate_overrides_' + c.name, JSON.stringify({ attendance: att, score, review: rev }));
   if(status === 'completed'){
     localStorage.setItem('assessment_completed_' + c.name, JSON.stringify({ pct: score }));
   } else {
     localStorage.removeItem('assessment_completed_' + c.name);
   }
   alert(`Saved changes for ${c.name}`);
+}
+
+function adminViewCert(idx){
+  selectedCandidate = getCandidateWithOverrides(idx);
+  const issueDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  document.getElementById('adminCertPreview').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <b style="color:#f8fafc;">Certificate Preview — ${selectedCandidate.name}</b>
+      <button onclick="document.getElementById('adminCertPreview').innerHTML=''" style="padding:4px 10px;background:#334155;color:#fff;border:none;border-radius:4px;cursor:pointer;">Close</button>
+    </div>
+    <div style="background:#fff;color:#1e293b;padding:36px 32px;border:2px solid #002b5c;border-radius:8px;max-width:680px;margin:0 auto;text-align:left;font-family:Georgia,serif;">
+      <div style="text-align:center;margin-bottom:14px;">
+        <img src="logo.png" alt="MoveOn AI Solutions" style="max-height:68px;" onerror="this.style.display='none'"/>
+      </div>
+      <h3 style="text-align:center;text-decoration:underline;margin:6px 0 4px;font-size:22px;color:#002b5c;">Internship Completion Letter</h3>
+      <p style="text-align:center;text-decoration:underline;font-size:13px;margin:0 0 18px;color:#475569;">To Whomsoever It May Concern</p>
+      <p style="text-align:right;font-size:12px;color:#64748b;margin:0 0 16px;"><b>Date:</b> ${issueDate}</p>
+      <p style="font-size:14px;line-height:1.7;">This is to certify that <b>${selectedCandidate.name}</b> has successfully completed their internship with <b>MoveOn AI Solutions</b> as a <b>Business Development Executive Intern</b>.</p>
+      <p style="font-size:14px;line-height:1.7;">During the tenure of their internship, they demonstrated strong professional conduct, effective communication, and active participation in business development, client outreach, and strategic growth initiatives. ${selectedCandidate.review}</p>
+      <p style="font-size:14px;line-height:1.7;">Their overall performance and dedication throughout the program were commendable, and we are confident they will continue to excel in their future professional endeavours.</p>
+      <div style="margin-top:28px;">
+        <p style="margin:0 0 8px;font-size:14px;">Warm regards,</p>
+        <img src="stamp.png" class="stamp" alt="stamp" style="max-height:85px;display:block;margin:6px 0;" onerror="this.style.display='none'"/>
+        <p style="margin:4px 0 0;font-size:14px;color:#0f172a;"><b>Sulaiman Sohail</b><br/>HR Manager<br/>MoveOn AI Solutions</p>
+      </div>
+      <div style="margin-top:26px;background:#002b5c;color:#f8fafc;padding:11px 14px;text-align:center;font-size:11.5px;border-radius:4px;">
+        MoveOn AI Solutions &nbsp;|&nbsp; Email: info@moveonaisolution.com
+      </div>
+    </div>
+  `;
+}
+
+function adminDownloadCert(idx){
+  selectedCandidate = getCandidateWithOverrides(idx);
+  downloadCert();
+}
+
+function adminResetTest(idx){
+  const c = candidates[idx];
+  localStorage.removeItem('assessment_completed_' + c.name);
+  renderAdminTable();
+  alert(`${c.name} can now re-attempt the assessment.`);
 }
 
 function startAssessment(){
@@ -391,7 +453,8 @@ async function downloadCert(){
   const p1 = doc.splitTextToSize(`This is to certify that ${c.name} has successfully completed their internship with MoveOn AI Solutions as a Business Development Executive Intern.`, 160);
   doc.text(p1, 25, 90);
 
-  const p2 = doc.splitTextToSize(`During the tenure of their internship, they demonstrated strong professional conduct, effective communication, and active participation in business development, client outreach, and strategic growth initiatives. ${reviews[c.name]}`, 160);
+  const revText = selectedCandidate.review !== undefined ? selectedCandidate.review : reviews[c.name];
+  const p2 = doc.splitTextToSize(`During the tenure of their internship, they demonstrated strong professional conduct, effective communication, and active participation in business development, client outreach, and strategic growth initiatives. ${revText}`, 160);
   doc.text(p2, 25, 110);
 
   const p3 = doc.splitTextToSize('Their overall performance and dedication throughout the program were commendable, and we are confident they will continue to excel in their future professional endeavours.', 160);
