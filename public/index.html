@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MoveOn AI Solutions - Internship Assessment</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root { --primary:#1e40af; --accent:#0ea5e9; --bg:#f1f5f9; --card:#fff; --text:#0f172a; --muted:#64748b; }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+  .container{max-width:820px;margin:0 auto;padding:24px;}
+  .card{background:var(--card);border-radius:16px;padding:28px;box-shadow:0 4px 20px rgba(0,0,0,.06);margin-bottom:20px;}
+  h1{color:var(--primary);font-size:26px;margin-bottom:6px;}
+  h2{color:var(--primary);font-size:20px;margin-bottom:12px;}
+  p{color:var(--muted);margin-bottom:12px;}
+  .logo{text-align:center;margin-bottom:16px;}
+  .logo img{max-height:70px;}
+  .btn{background:var(--primary);color:#fff;border:none;padding:12px 22px;border-radius:10px;font-size:16px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#1e3a8a;}
+  .btn.secondary{background:var(--accent);}
+  select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;margin-bottom:16px;}
+  .q{margin-bottom:20px;}
+  .q .title{font-weight:600;margin-bottom:8px;}
+  .opt{display:block;padding:10px 14px;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:6px;cursor:pointer;}
+  .opt:hover{background:#f1f5f9;}
+  .opt input{margin-right:8px;}
+  .progress{height:8px;background:#e2e8f0;border-radius:4px;overflow:hidden;margin-bottom:20px;}
+  .progress>div{height:100%;background:var(--accent);width:0%;transition:width .3s;}
+  .result-box{text-align:center;padding:20px;}
+  .score{font-size:48px;font-weight:700;color:var(--primary);}
+  .hidden{display:none;}
+  .stamp{max-height:90px;margin-top:12px;}
+  .cert-preview{border:2px dashed #cbd5e1;padding:24px;border-radius:12px;background:#fafafa;margin-top:16px;}
+  textarea{width:100%;min-height:120px;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;}
+  .template{background:#f8fafc;border:1px solid #e2e8f0;padding:14px;border-radius:10px;margin-bottom:12px;font-size:14px;white-space:pre-wrap;}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="logo"><img src="logo.jpeg" alt="MoveOn AI Solutions" onerror="this.style.display='none'"/>
+</div>
+
+  <!-- Step 0: Name selection -->
+  <div id="step0" class="card">
+    <h1>MoveOn AI Solutions</h1>
+    <p>Internship Assessment Portal</p>
+    <label>Select your name to begin:</label>
+    <select id="nameSelect">
+      <option value="">-- Select your name --</option>
+    </select>
+    <button class="btn" onclick="startAssessment()">Start Assessment</button>
+  </div>
+
+  <!-- Step 1: MCQs -->
+  <div id="step1" class="card hidden">
+    <h2>Part 1: Business Development Executive (MCQs)</h2>
+    <div class="progress"><div id="prog1"></div></div>
+    <div id="mcq1"></div>
+    <button class="btn" onclick="submitMCQ1()">Next</button>
+  </div>
+
+  <!-- Step 2: Email writing -->
+  <div id="step2" class="card hidden">
+    <h2>Part 2: Email Writing</h2>
+    <p>Choose the correct email template for the scenario, then write a short email.</p>
+    <div id="emailScenario"></div>
+    <select id="templateSelect"></select>
+    <textarea id="emailText" placeholder="Write your email here..."></textarea>
+    <button class="btn" onclick="submitEmail()">Next</button>
+  </div>
+
+  <!-- Step 3: Technical -->
+  <div id="step3" class="card hidden">
+    <h2>Part 3: Technical Questions (MCQs)</h2>
+    <div class="progress"><div id="prog3"></div></div>
+    <div id="mcq3"></div>
+    <button class="btn" onclick="submitMCQ3()">Finish</button>
+  </div>
+
+  <!-- Step 4: Results -->
+  <div id="step4" class="card hidden">
+    <div class="result-box">
+      <h2>Assessment Complete</h2>
+      <div class="score" id="scoreText"></div>
+      <p id="resultMsg"></p>
+      <button class="btn secondary" onclick="downloadCert()">Download Certificate</button>
+    </div>
+    <div class="cert-preview" id="certPreview"></div>
+  </div>
+</div>
+
+<script>
+const candidates = [
+  {name:"Vardah Asif", attendance:70},
+  {name:"Aroob Naeem", attendance:95},
+  {name:"Faseeha Batool", attendance:85},
+  {name:"Muhammad Ijaz Ali", attendance:90},
+  {name:"Aqsa Humayun", attendance:85},
+  {name:"Mahnoor Mughal", attendance:100},
+  {name:"ateeq", attendance:95}
+];
+
+const reviews = {
+  "Vardah Asif":"Demonstrated strong dedication and consistent improvement throughout the internship. Reliable and eager to learn.",
+  "Aroob Naeem":"Outstanding performance with excellent communication and proactive problem solving. A valuable team member.",
+  "Faseeha Batool":"Showed great initiative and quality work. Consistently met deadlines with professionalism.",
+  "Muhammad Ijaz Ali":"Strong analytical skills and dependable execution. Contributed meaningfully to team goals.",
+  "Aqsa Humayun":"Hardworking and detail-oriented. Delivered tasks with care and a positive attitude.",
+  "Mahnoor Mughal":"Exceptional performance across all tasks. Highly motivated, organized, and a true asset to the team.",
+  "ateeq":"Consistent, reliable, and collaborative. Brought great energy and quality to every assignment."
+};
+
+const mcq1 = [
+ {q:"Primary goal of a Business Development Executive?", opts:["Closing deals only","Identifying growth opportunities & partnerships","Writing code","Managing payroll"], ans:1},
+ {q:"Best KPI for BD performance?", opts:["Lines of code","Revenue generated / leads converted","Hours slept"," Office temperature"], ans:1},
+ {q:"In a pitch, first step is?", opts:["Ask for money"," Understand client needs"," Send invoice"," Sign contract"], ans:1},
+ {q:"Cold outreach best practice?", opts:["Spam all"," Personalized message with value"," No follow-up"," Ignore replies"], ans:1},
+ {q:"CRM stands for?", opts:["Customer Relationship Management"," Cash Register Machine"," Code Review Method"," Company Resource Map"], ans:0},
+ {q:"Negotiation key principle?", opts:["Win-lose"," Win-win"," Always discount"," Walk away always"], ans:1},
+ {q:"Lead qualification means?", opts:["Hiring staff"," Assessing if prospect fits ICP"," Firing"," Paying salaries"], ans:1},
+ {q:"Follow-up timing best?", opts:["Never"," Within 24-48 hours"," After a year"," Random"], ans:1},
+ {q:"Value proposition is?", opts:["Price list"," Clear benefit to customer"," Company history"," Logo"], ans:1},
+ {q:"Pipeline stage after 'Qualified'?", opts:["Closed-lost"," Proposal / Demo"," Ignored"," Archived"], ans:1}
+];
+
+const mcq3 = [
+ {q:"HTML stands for?", opts:["Hyper Text Markup Language"," High Tech Modern Language"," Home Tool Markup Language"," Hyperlinks Text Mark Language"], ans:0},
+ {q:"CSS is used for?", opts:["Database"," Styling web pages"," Server logic"," Networking"], ans:1},
+ {q:"JavaScript runs in?", opts:["Only servers"," Browsers and servers (Node)"," Only databases"," Only OS"], ans:1},
+ {q:"Git command to save changes?", opts:["git push"," git commit"," git pull"," git clone"], ans:1},
+ {q:"API stands for?", opts:["Application Programming Interface"," Advanced Program Integration"," Automated Process Input"," Application Process Index"], ans:0},
+ {q:"Responsive design means?", opts:["Fast loading"," Adapts to screen sizes"," Dark mode only"," No CSS"], ans:1},
+ {q:"Which is a JS framework?", opts:["Django"," React"," Laravel"," Flask"], ans:1},
+ {q:"HTTP status 404 means?", opts:["OK"," Not Found"," Server Error"," Unauthorized"], ans:1},
+ {q:"SQL is used for?", opts:["Styling"," Databases"," Animations"," Networking"], ans:1},
+ {q:"Version control tool?", opts:["Photoshop"," Git"," Excel"," Word"], ans:1}
+];
+
+const emailScenarios = [
+ {scenario:"A client asked for a project status update.", templates:["Meeting invite","Status update email","Invoice email","Apology email"]},
+ {scenario:"You need to schedule a meeting with a prospect.", templates:["Meeting invite","Status update email","Invoice email","Apology email"]},
+ {scenario:"Payment is overdue from a client.", templates:["Meeting invite","Status update email","Invoice email","Apology email"]}
+];
+
+let selectedCandidate = null;
+let score1=0, score3=0, emailScore=0;
+let currentEmailIdx=0;
+
+function startAssessment(){
+  const val = document.getElementById('nameSelect').value;
+  if(!val){ alert('Please select your name'); return; }
+  selectedCandidate = candidates.find(c=>c.name===val);
+  document.getElementById('step0').classList.add('hidden');
+  document.getElementById('step1').classList.remove('hidden');
+  renderMCQ('mcq1', mcq1, 'prog1');
+}
+
+function renderMCQ(containerId, qs, progId){
+  const c = document.getElementById(containerId);
+  c.innerHTML = '';
+  qs.forEach((q,i)=>{
+    const div = document.createElement('div');
+    div.className='q';
+    div.innerHTML = `<div class="title">${i+1}. ${q.q}</div>` + q.opts.map((o,j)=>`<label class="opt"><input type="radio" name="${containerId}_${i}" value="${j}"> ${o}</label>`).join('');
+    c.appendChild(div);
+  });
+  updateProgress(containerId, qs.length, progId);
+}
+
+function updateProgress(containerId, total, progId){
+  // initial 0
+  document.getElementById(progId).style.width='0%';
+}
+
+function submitMCQ1(){
+  let s=0;
+  mcq1.forEach((q,i)=>{
+    const sel = document.querySelector(`input[name="mcq1_${i}"]:checked`);
+    if(sel && parseInt(sel.value)===q.ans) s++;
+  });
+  score1 = s;
+  document.getElementById('step1').classList.add('hidden');
+  document.getElementById('step2').classList.remove('hidden');
+  loadEmail();
+}
+
+function loadEmail(){
+  const sc = emailScenarios[currentEmailIdx];
+  document.getElementById('emailScenario').innerHTML = `<p><b>Scenario:</b> ${sc.scenario}</p>`;
+  const sel = document.getElementById('templateSelect');
+  sel.innerHTML = sc.templates.map(t=>`<option value="${t}">${t}</option>`).join('');
+}
+
+function submitEmail(){
+  const chosen = document.getElementById('templateSelect').value;
+  const text = document.getElementById('emailText').value.trim();
+  // simple scoring: correct template heuristic + length
+  let s = 0;
+  if(currentEmailIdx===0 && chosen==='Status update email') s+=1;
+  if(currentEmailIdx===1 && chosen==='Meeting invite') s+=1;
+  if(currentEmailIdx===2 && chosen==='Invoice email') s+=1;
+  if(text.length>40) s+=1;
+  emailScore += s;
+  currentEmailIdx++;
+  if(currentEmailIdx < emailScenarios.length){ loadEmail(); document.getElementById('emailText').value=''; }
+  else {
+    document.getElementById('step2').classList.add('hidden');
+    document.getElementById('step3').classList.remove('hidden');
+    renderMCQ('mcq3', mcq3, 'prog3');
+  }
+}
+
+function submitMCQ3(){
+  let s=0;
+  mcq3.forEach((q,i)=>{
+    const sel = document.querySelector(`input[name="mcq3_${i}"]:checked`);
+    if(sel && parseInt(sel.value)===q.ans) s++;
+  });
+  score3 = s;
+  showResults();
+}
+
+function showResults(){
+  const totalQ = mcq1.length + mcq3.length + emailScenarios.length*2;
+  const totalScore = score1 + score3 + emailScore;
+  const pct = Math.round((totalScore/totalQ)*100);
+  document.getElementById('step3').classList.add('hidden');
+  document.getElementById('step4').classList.remove('hidden');
+  document.getElementById('scoreText').textContent = pct + '%';
+  document.getElementById('resultMsg').textContent = pct>=60 ? 'Congratulations! You passed the assessment.' : 'You completed the assessment. Keep improving!';
+  // preview
+  const c = selectedCandidate;
+  document.getElementById('certPreview').innerHTML = `
+    <h3>Certificate Preview</h3>
+    <p><b>Name:</b> ${c.name}</p>
+    <p><b>Attendance:</b> ${c.attendance}%</p>
+    <p><b>Review:</b> ${reviews[c.name]}</p>
+    <p><b>Internship:</b> 100% Remote</p>
+    <p><b>Company:</b> MoveOn AI Solutions</p>
+    <img src="stamp.jpeg" class="stamp" alt="stamp" onerror="this.style.display='none'"/>
+  `;
+  window._pct = pct;
+}
+
+async function downloadCert(){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({orientation:'landscape', unit:'mm', format:'a4'});
+  const c = selectedCandidate;
+  const pct = window._pct;
+  doc.setFontSize(26);
+  doc.setTextColor(30,64,175);
+  doc.text('MoveOn AI Solutions', 148, 30, {align:'center'});
+  doc.setFontSize(14);
+  doc.setTextColor(100,116,139);
+  doc.text('Certificate of Internship Completion', 148, 42, {align:'center'});
+  doc.setFontSize(18);
+  doc.setTextColor(15,23,42);
+  doc.text('This is to certify that', 148, 60, {align:'center'});
+  doc.setFontSize(24);
+  doc.setTextColor(30,64,175);
+  doc.text(c.name, 148, 75, {align:'center'});
+  doc.setFontSize(12);
+  doc.setTextColor(15,23,42);
+  const lines = doc.splitTextToSize(reviews[c.name], 200);
+  doc.text(lines, 148, 90, {align:'center'});
+  doc.text(`Attendance: ${c.attendance}%`, 148, 110, {align:'center'});
+  doc.text(`Assessment Score: ${pct}%`, 148, 120, {align:'center'});
+  doc.text('Internship Mode: 100% Remote', 148, 130, {align:'center'});
+  doc.text('Company: MoveOn AI Solutions', 148, 140, {align:'center'});
+  // stamp image
+  try {
+    const img = await loadImage('stamp.jpeg');
+    doc.addImage(img, 'JPEG', 230, 150, 40, 40);
+  } catch(e){}
+  try {
+    const logo = await loadImage('logo.jpeg');
+    doc.addImage(logo, 'JPEG', 20, 20, 40, 20);
+  } catch(e){}
+  doc.save(`Certificate_${c.name}.pdf`);
+}
+
+function loadImage(src){
+  return new Promise((resolve,reject)=>{
+    const img = new Image();
+    img.crossOrigin='anonymous';
+    img.onload = function(){
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width; canvas.height = img.height;
+      canvas.getContext('2d').drawImage(img,0,0);
+      resolve(canvas.toDataURL('image/png'));
+    };
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+// populate names
+const sel = document.getElementById('nameSelect');
+candidates.forEach(c=>{ const o=document.createElement('option'); o.value=c.name; o.textContent=c.name; sel.appendChild(o); });
+</script>
+</body>
+</html>
