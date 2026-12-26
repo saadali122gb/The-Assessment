@@ -281,7 +281,7 @@ function saveAdminRow(idx){
 
 function adminViewCert(idx){
   selectedCandidate = getCandidateWithOverrides(idx);
-  const issueDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  const issueDate = 'December 31, 2026';
   document.getElementById('adminCertPreview').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
       <b style="color:#f8fafc;">Certificate Preview — ${selectedCandidate.name}</b>
@@ -294,7 +294,7 @@ function adminViewCert(idx){
       <h3 style="text-align:center;text-decoration:underline;margin:6px 0 4px;font-size:22px;color:#002b5c;">Internship Completion Letter</h3>
       <p style="text-align:center;text-decoration:underline;font-size:13px;margin:0 0 18px;color:#475569;">To Whomsoever It May Concern</p>
       <p style="text-align:right;font-size:12px;color:#64748b;margin:0 0 16px;"><b>Date:</b> ${issueDate}</p>
-      <p style="font-size:14px;line-height:1.7;">This is to certify that <b>${selectedCandidate.name}</b> has successfully completed their internship with <b>MoveOn AI Solutions</b> as a <b>Business Development Executive Intern</b>.</p>
+      <p style="font-size:14px;line-height:1.7;">This is to certify that <b>${selectedCandidate.name}</b> has successfully completed their <b>3-month internship</b> with <b>MoveOn AI Solutions</b> as a <b>Business Development Executive Intern</b>.</p>
       <p style="font-size:14px;line-height:1.7;">During the tenure of their internship, they demonstrated strong professional conduct, effective communication, and active participation in business development, client outreach, and strategic growth initiatives. ${selectedCandidate.review}</p>
       <p style="font-size:14px;line-height:1.7;">Their overall performance and dedication throughout the program were commendable, and we are confident they will continue to excel in their future professional endeavours.</p>
       <div style="margin-top:28px;">
@@ -411,7 +411,7 @@ function showResults(savedPct){
   document.getElementById('resultMsg').textContent = pct>=80 ? 'Congratulations! You passed the assessment.' : 'You completed the assessment. Keep improving!';
   // preview
   const c = selectedCandidate;
-  const issueDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  const issueDate = 'December 31, 2026';
   document.getElementById('certPreview').innerHTML = `
     <div style="position:relative;overflow:hidden;background:#fff;color:#1e293b;padding:36px 32px;border:2px solid #002b5c;border-radius:8px;max-width:680px;margin:0 auto;text-align:left;font-family:Georgia,serif;box-shadow:0 4px 16px rgba(0,0,0,0.08);">
       <img src="logo.png" alt="" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:260px;opacity:0.07;pointer-events:none;z-index:0;" onerror="this.style.display='none'"/>
@@ -423,7 +423,7 @@ function showResults(savedPct){
         <h3 style="text-align:center;text-decoration:underline;margin:6px 0 4px;font-size:22px;color:#002b5c;letter-spacing:0.5px;">Internship Completion Letter</h3>
         <p style="text-align:center;text-decoration:underline;font-size:13px;margin:0 0 18px;color:#475569;">To Whomsoever It May Concern</p>
         <p style="text-align:right;font-size:12px;color:#64748b;margin:0 0 16px;"><b>Date:</b> ${issueDate}</p>
-        <p style="font-size:14px;line-height:1.7;">This is to certify that <b>${c.name}</b> has successfully completed their internship with <b>MoveOn AI Solutions</b> as a <b>Business Development Executive Intern</b>.</p>
+        <p style="font-size:14px;line-height:1.7;">This is to certify that <b>${c.name}</b> has successfully completed their <b>3-month internship</b> with <b>MoveOn AI Solutions</b> as a <b>Business Development Executive Intern</b>.</p>
         <p style="font-size:14px;line-height:1.7;">During the tenure of their internship, they demonstrated strong professional conduct, effective communication, and active participation in business development, client outreach, and strategic growth initiatives. ${reviews[c.name]}</p>
         <p style="font-size:14px;line-height:1.7;">Their overall performance and dedication throughout the program were commendable, and we are confident they will continue to excel in their future professional endeavours.</p>
         <div style="margin-top:28px;">
@@ -444,7 +444,7 @@ async function downloadCert(){
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({orientation:'portrait', unit:'mm', format:'a4'});
   const c = selectedCandidate;
-  const issueDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  const issueDate = 'December 31, 2026';
 
   doc.setDrawColor(0, 43, 92);
   doc.setLineWidth(0.8);
@@ -499,7 +499,7 @@ async function downloadCert(){
 
   doc.setFontSize(12);
   doc.setTextColor(15, 23, 42);
-  const p1 = doc.splitTextToSize(`This is to certify that ${c.name} has successfully completed their internship with MoveOn AI Solutions as a Business Development Executive Intern.`, 160);
+  const p1 = doc.splitTextToSize(`This is to certify that ${c.name} has successfully completed their 3-month internship with MoveOn AI Solutions as a Business Development Executive Intern.`, 160);
   doc.text(p1, 25, 90);
 
   const revText = selectedCandidate.review !== undefined ? selectedCandidate.review : reviews[c.name];
