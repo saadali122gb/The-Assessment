@@ -512,12 +512,31 @@ async function downloadCert(){
 
   doc.setFontSize(11);
   doc.setTextColor(100, 116, 139);
-  doc.text(`Date: ${issueDate}`, 185, 76, {align:'right'});
+  doc.setFont('times', 'bold');
+  const dateLabel = 'Date: ';
+  const dateVal = issueDate;
+  const dateValW = doc.getTextWidth(dateVal);
+  doc.setFont('times', 'normal');
+  const dateValW2 = doc.getTextWidth(dateVal);
+  doc.setFont('times', 'bold');
+  const dateLabelW = doc.getTextWidth(dateLabel);
+  doc.text(dateLabel, 185 - dateValW2 - dateLabelW, 76);
+  doc.setFont('times', 'normal');
+  doc.text(dateVal, 185 - dateValW2, 76);
 
   doc.setFontSize(12);
   doc.setTextColor(15, 23, 42);
-  const p1 = doc.splitTextToSize(`This is to certify that ${c.name} has successfully completed their 3-month internship with MoveOn AI Solutions as a Business Development Executive Intern.`, 160);
-  doc.text(p1, 25, 90);
+  drawRichParagraph(doc, [
+    {text: 'This is to certify that ', bold: false},
+    {text: c.name, bold: true},
+    {text: ' has successfully completed their ', bold: false},
+    {text: '3-month internship', bold: true},
+    {text: ' with ', bold: false},
+    {text: 'MoveOn AI Solutions', bold: true},
+    {text: ' as a ', bold: false},
+    {text: 'Business Development Executive Intern', bold: true},
+    {text: '.', bold: false}
+  ], 25, 90, 160, 6.5);
 
   const revText = selectedCandidate.review !== undefined ? selectedCandidate.review : reviews[c.name];
   const p2 = doc.splitTextToSize(`During the tenure of their internship, they demonstrated strong professional conduct, effective communication, and active participation in business development, client outreach, and strategic growth initiatives. ${revText}`, 160);
@@ -548,6 +567,27 @@ async function downloadCert(){
   doc.text('MoveOn AI Solutions  |  Email: info@moveonaisolution.com', 105, 280, {align:'center'});
 
   doc.save(`Internship_Letter_${c.name}.pdf`);
+}
+
+function drawRichParagraph(doc, segments, startX, startY, maxWidth, lineHeight){
+  let x = startX;
+  let y = startY;
+  segments.forEach(seg => {
+    doc.setFont('times', seg.bold ? 'bold' : 'normal');
+    const words = seg.text.split(/(\s+)/);
+    words.forEach(w => {
+      if(!w) return;
+      const wWidth = doc.getTextWidth(w);
+      if(x + wWidth > startX + maxWidth && w.trim() !== ''){
+        x = startX;
+        y += lineHeight;
+      }
+      if(!(x === startX && w.trim() === '')){
+        doc.text(w, x, y);
+        x += wWidth;
+      }
+    });
+  });
 }
 
 function loadImage(src){
