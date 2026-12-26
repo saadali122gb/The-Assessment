@@ -132,6 +132,13 @@ function startAssessment(){
   const val = document.getElementById('nameSelect').value;
   if(!val){ alert('Please select your name'); return; }
   selectedCandidate = candidates.find(c=>c.name===val);
+  const saved = localStorage.getItem('assessment_completed_' + val);
+  if(saved){
+    const data = JSON.parse(saved);
+    document.getElementById('step0').classList.add('hidden');
+    showResults(data.pct);
+    return;
+  }
   document.getElementById('step0').classList.add('hidden');
   document.getElementById('step1').classList.remove('hidden');
   renderMCQ('mcq1', mcq1, 'prog1');
@@ -196,10 +203,13 @@ function submitEmail(){
   }
 }
 
-function showResults(){
+function showResults(savedPct){
   const totalQ = mcq1.length + emailScenarios.length*2;
   const totalScore = score1 + emailScore;
-  const pct = Math.round((totalScore/totalQ)*100);
+  const pct = (typeof savedPct === 'number') ? savedPct : Math.round((totalScore/totalQ)*100);
+  if(selectedCandidate){
+    localStorage.setItem('assessment_completed_' + selectedCandidate.name, JSON.stringify({pct}));
+  }
   document.getElementById('step2').classList.add('hidden');
   document.getElementById('step4').classList.remove('hidden');
   document.getElementById('scoreText').textContent = pct + '%';
