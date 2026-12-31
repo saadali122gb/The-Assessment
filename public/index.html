@@ -81,6 +81,12 @@
       <h2 style="margin:0;">Admin Dashboard</h2>
       <button class="btn secondary" style="width:auto;padding:8px 14px;" onclick="backToHome()">Logout</button>
     </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;padding:10px;background:#0f172a;border:1px solid #334155;border-radius:8px;">
+      <input type="text" id="newMemberName" placeholder="New member name" style="flex:1;min-width:160px;padding:7px 10px;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#fff;box-sizing:border-box;"/>
+      <input type="number" id="newMemberAtt" placeholder="Attendance %" value="100" min="0" max="100" style="width:110px;padding:7px 10px;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#fff;box-sizing:border-box;"/>
+      <input type="text" id="newMemberRev" placeholder="Review (optional)" style="flex:1;min-width:160px;padding:7px 10px;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#fff;box-sizing:border-box;"/>
+      <button type="button" class="btn" style="width:auto;padding:8px 14px;margin:0;" onclick="addNewMember()">+ Add Member</button>
+    </div>
     <div style="overflow-x:auto;">
       <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left;">
         <thead>
@@ -148,6 +154,13 @@ const candidates = [
   {name:"Mahnoor Mughal", attendance:100},
   {name:"ateeq", attendance:95}
 ];
+
+const customCandidates = JSON.parse(localStorage.getItem('custom_candidates') || '[]');
+customCandidates.forEach(cc => {
+  if(cc && cc.name && !candidates.some(c => c.name.toLowerCase() === cc.name.toLowerCase())){
+    candidates.push({ name: cc.name, attendance: cc.attendance ?? 100 });
+  }
+});
 
 const reviews = {
   "Vardah Asif":"Demonstrated strong dedication and consistent improvement throughout the internship. Reliable and eager to learn.",
@@ -298,6 +311,42 @@ function saveAdminRow(idx){
   }
   populateNameSelect();
   alert(`Saved changes for ${dispName}`);
+}
+
+function addNewMember(){
+  const nameEl = document.getElementById('newMemberName');
+  const attEl = document.getElementById('newMemberAtt');
+  const revEl = document.getElementById('newMemberRev');
+  const name = nameEl.value.trim();
+  if(!name){
+    alert('Please enter a member name');
+    return;
+  }
+  if(candidates.some(c => c.name.toLowerCase() === name.toLowerCase())){
+    alert('Member already exists');
+    return;
+  }
+  let att = parseInt(attEl.value, 10);
+  if(isNaN(att)) att = 100;
+  att = Math.max(0, Math.min(100, att));
+  const rev = revEl.value.trim();
+
+  const newMember = { name, attendance: att };
+  candidates.push(newMember);
+  const custom = JSON.parse(localStorage.getItem('custom_candidates') || '[]');
+  custom.push(newMember);
+  localStorage.setItem('custom_candidates', JSON.stringify(custom));
+
+  if(rev){
+    localStorage.setItem('candidate_overrides_' + name, JSON.stringify({ displayName: name, attendance: att, score: 0, review: rev }));
+  }
+
+  nameEl.value = '';
+  attEl.value = '100';
+  revEl.value = '';
+  renderAdminTable();
+  populateNameSelect();
+  alert(`Added new member: ${name}`);
 }
 
 function adminViewCert(idx){
